@@ -1064,24 +1064,13 @@ func parseDiskConfiguration(disks map[string]string) ([]proxmoxv1alpha1.VirtualM
 		diskStorage := strings.Split(diskSplit[0], ":")[0] // The key of first value
 		// Get the disk size from the key = size
 		var diskSize int
-		var err error
 		for _, part := range diskSplit {
 			if strings.Contains(part, "size") {
 				sizeStr := strings.Split(part, "=")[1]
-				if strings.HasSuffix(sizeStr, "G") {
-					trimmed := strings.TrimSuffix(sizeStr, "G")
-					diskSize, err = strconv.Atoi(trimmed)
-					if err != nil {
-						return nil, err
-					}
-				} else if strings.HasSuffix(sizeStr, "M") {
-					trimmed := strings.TrimSuffix(sizeStr, "M")
-					sizeMB, err := strconv.Atoi(trimmed)
-					if err != nil {
-						return nil, err
-					}
-					// Convert MB to GB for disk size
-					diskSize = sizeMB / 1024
+				var err error
+				diskSize, err = parseDiskSizeGB(sizeStr)
+				if err != nil {
+					return nil, err
 				}
 				break
 			}
@@ -1093,6 +1082,30 @@ func parseDiskConfiguration(disks map[string]string) ([]proxmoxv1alpha1.VirtualM
 		})
 	}
 	return diskConfiguration, nil
+}
+
+// parseDiskSizeGB converts a Proxmox disk size such as "32G" to whole GB, rounding down.
+func parseDiskSizeGB(size string) (int, error) {
+	number, unit := size, byte(0)
+	if size != "" {
+		number, unit = size[:len(size)-1], size[len(size)-1]
+	}
+	value, err := strconv.Atoi(number)
+	if err != nil {
+		return 0, fmt.Errorf("invalid disk size %q: %w", size, err)
+	}
+	switch unit {
+	case 'K':
+		return value / (1024 * 1024), nil
+	case 'M':
+		return value / 1024, nil
+	case 'G':
+		return value, nil
+	case 'T':
+		return value * 1024, nil
+	default:
+		return 0, fmt.Errorf("unknown unit in disk size %q", size)
+	}
 }
 
 func (pc *ProxmoxClient) updateDiskConfig(ctx context.Context, vm *proxmoxv1alpha1.VirtualMachine,
