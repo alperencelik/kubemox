@@ -12,6 +12,7 @@ func TestParseDiskConfiguration_SizeUnits(t *testing.T) {
 		{size: "2048M", want: 2},
 		{size: "1T", want: 1024},
 		{size: "2097152K", want: 2},
+		{size: "2147483648", want: 2},
 		{size: "1P", wantErr: true},
 	}
 	for _, tt := range tests {

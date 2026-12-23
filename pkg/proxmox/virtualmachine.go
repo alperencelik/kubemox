@@ -1086,8 +1086,9 @@ func parseDiskConfiguration(disks map[string]string) ([]proxmoxv1alpha1.VirtualM
 
 // parseDiskSizeGB converts a Proxmox disk size such as "32G" to whole GB, rounding down.
 func parseDiskSizeGB(size string) (int, error) {
+	// A size without a unit is a number of bytes.
 	number, unit := size, byte(0)
-	if size != "" {
+	if size != "" && (size[len(size)-1] < '0' || size[len(size)-1] > '9') {
 		number, unit = size[:len(size)-1], size[len(size)-1]
 	}
 	value, err := strconv.Atoi(number)
@@ -1095,6 +1096,8 @@ func parseDiskSizeGB(size string) (int, error) {
 		return 0, fmt.Errorf("invalid disk size %q: %w", size, err)
 	}
 	switch unit {
+	case 0: // bytes
+		return value / (1024 * 1024 * 1024), nil
 	case 'K':
 		return value / (1024 * 1024), nil
 	case 'M':
