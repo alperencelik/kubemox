@@ -83,6 +83,17 @@ func init() {
 	}
 }
 
+func cloneOptions(vm *proxmoxv1alpha1.VirtualMachine) proxmox.VirtualMachineCloneOptions {
+	return proxmox.VirtualMachineCloneOptions{
+		// A linked clone lives on the template's storage by definition, so no
+		// storage is passed here in either mode.
+		Full:   proxmox.IntOrBool(vm.Spec.CloneMode.IsFullClone()),
+		Name:   vm.Name,
+		Target: vm.Spec.NodeName,
+		Pool:   vm.Spec.Pool,
+	}
+}
+
 func (pc *ProxmoxClient) CreateVMFromTemplate(vm *proxmoxv1alpha1.VirtualMachine) error {
 	// Acquire semaphore to limit concurrent VM creation
 	createVMSemaphore <- struct{}{}
@@ -98,12 +109,7 @@ func (pc *ProxmoxClient) CreateVMFromTemplate(vm *proxmoxv1alpha1.VirtualMachine
 		modifiedErr := fmt.Sprintf("Template VirtualMachine %s not found: %s", templateVMName, err.Error())
 		return &NotFoundError{Message: modifiedErr}
 	}
-	var CloneOptions proxmox.VirtualMachineCloneOptions
-	// A linked clone lives on the template's storage by definition, so no
-	// storage is passed here in either mode.
-	CloneOptions.Full = proxmox.IntOrBool(vm.Spec.CloneMode.IsFullClone())
-	CloneOptions.Name = vm.Name
-	CloneOptions.Target = nodeName
+	CloneOptions := cloneOptions(vm)
 	log.Log.Info(fmt.Sprintf("Creating VM from template: %s", templateVMName))
 	// Make sure that not two VMs are created at the exact time
 	mutex.Lock()
@@ -499,6 +505,9 @@ func (pc *ProxmoxClient) CreateVMFromScratch(vm *proxmoxv1alpha1.VirtualMachine)
 			Name:  "name",
 			Value: vm.Spec.Name,
 		},
+	}
+	if vm.Spec.Pool != "" {
+		VMOptions = append(VMOptions, proxmox.VirtualMachineOption{Name: "pool", Value: vm.Spec.Pool})
 	}
 	// handle the disks and networks
 	// for each disk and network, add the disk and network to the VMOptions

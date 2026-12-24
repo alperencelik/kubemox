@@ -78,6 +78,19 @@ spec:
 EOF
 ```
 
+## Restricting Kubemox to a resource pool
+
+With `pool`, Kubemox creates the VM in that [resource pool](https://pve.proxmox.com/wiki/User_Management#pveum_resource_pools) of Proxmox. The credentials of the `ProxmoxConnection` then need permissions on the pool only, and cannot touch any other VM. The pool must exist, and a template that is cloned has to be in it too. Changing `pool` later does not move the VM.
+
+```yaml
+spec:
+  name: virtualmachine-sample-clone
+  nodeName: lowtower
+  pool: test-vms
+  template:
+    name: centos-template-new
+```
+
 ## Advanced Configuration
 
 You can also configure advanced settings for the virtual machine object. You can set the following fields in the `VirtualMachine` object.

@@ -67,6 +67,12 @@ type VirtualMachineSpec struct {
 	// +kubebuilder:validation:Enum=Full;Linked
 	// +kubebuilder:default:=Full
 	CloneMode CloneMode `json:"cloneMode,omitempty"`
+	// Pool is the Proxmox resource pool that the VM is created in. With it, the
+	// credentials of the ProxmoxConnection need permissions on that pool only,
+	// not on all VMs. The pool must exist. Changing it later does not move the VM.
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9._/-]+$`
+	Pool string `json:"pool,omitempty"`
 
 	// +kubebuilder:validation:Required
 	ConnectionRef *corev1.LocalObjectReference `json:"connectionRef,omitempty"`

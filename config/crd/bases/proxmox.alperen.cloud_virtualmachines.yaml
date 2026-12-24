@@ -127,6 +127,13 @@ spec:
               nodeName:
                 description: NodeName is the name of the target node of Proxmox
                 type: string
+              pool:
+                description: |-
+                  Pool is the Proxmox resource pool that the VM is created in. With it, the
+                  credentials of the ProxmoxConnection need permissions on that pool only,
+                  not on all VMs. The pool must exist. Changing it later does not move the VM.
+                pattern: ^[A-Za-z0-9._/-]+$
+                type: string
               template:
                 description: TemplateSpec of the source VM
                 properties:
