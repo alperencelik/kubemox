@@ -56,6 +56,9 @@ var _ = BeforeSuite(func() {
 		ErrorIfCRDPathMissing: true,
 	}
 
+	// kube-apiserver cannot pick an address to advertise on a host without a default route.
+	testEnv.ControlPlane.GetAPIServer().Configure().Set("advertise-address", "127.0.0.1")
+
 	var err error
 	// cfg is defined in this file globally.
 	cfg, err = testEnv.Start()
