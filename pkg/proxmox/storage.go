@@ -46,12 +46,8 @@ func (pc *ProxmoxClient) GetStorageContent(ctx context.Context, node,
 	if err != nil {
 		return nil, fmt.Errorf("unable to get node %s: %w", node, err)
 	}
-	storage, err := Node.Storage(ctx, storageName)
-	if err != nil {
-		return nil, fmt.Errorf("unable to get storage %s: %w", storageName, err)
-	}
 	// Get storage content
-	content, err := storage.GetContent(ctx)
+	content, err := Node.StorageRef(storageName).GetContent(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("unable to get storage content: %w", err)
 	}
@@ -78,13 +74,9 @@ func (pc *ProxmoxClient) DeleteStorageContent(ctx context.Context, storageName s
 	if err != nil {
 		return fmt.Errorf("unable to get node %s: %w", node, err)
 	}
-	storage, err := Node.Storage(ctx, storageName)
-	if err != nil {
-		return fmt.Errorf("unable to get storage %s: %w", storageName, err)
-	}
 	// Delete storage content
 	objectName := fmt.Sprintf("%s:%s/%s", storageName, spec.Content, spec.Filename)
-	task, err := storage.DeleteContent(ctx, objectName)
+	task, err := Node.StorageRef(storageName).DeleteContent(ctx, objectName)
 	if err != nil {
 		return fmt.Errorf("unable to delete storage content %s: %w", objectName, err)
 	}
