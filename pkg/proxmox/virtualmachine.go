@@ -1331,7 +1331,8 @@ func (pc *ProxmoxClient) configureVirtualMachinePCI(vm *proxmoxv1alpha1.VirtualM
 				return err
 			}
 			taskStatus, taskCompleted, err := task.WaitForCompleteStatus(ctx, 5, 3)
-			if err != nil {
+			// A failed task also sets err, that one is returned as a TaskError below
+			if err != nil && !taskCompleted {
 				log.Log.Error(err, "Error starting VirtualMachine")
 				return err
 			}
